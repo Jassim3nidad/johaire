@@ -13,10 +13,13 @@ let scrollProgress = 0;
 let targetProgress = 0;
 let currentStory = -2;
 let videoReady = false;
+let videoLoading = false;
+let mediaManifest;
 const hero = $('.hero');
 const stage = $('.hero-stage');
 const video = $('.hero-video');
 const portrait = $('.portrait-wrap');
+const orbitForeground = $('.orbit-foreground');
 const intros = $$('.hero-intro');
 const stories = $$('.hero-story');
 const core = $('.core-sections');
@@ -45,6 +48,7 @@ function resetHero() {
   intros.forEach(el => { el.style.opacity = ''; el.style.filter = ''; el.inert = false; });
   portrait.style.transform = '';
   portrait.style.opacity = '';
+  orbitForeground.style.opacity = '';
   stories.forEach(el => { el.style.opacity = ''; el.style.visibility = ''; el.style.transform = ''; el.removeAttribute('aria-hidden'); });
   currentStory = -2;
 }
@@ -58,8 +62,7 @@ function applyMotion() {
   if (reduced && ledger) { ledger.dispose(); ledger = null; ledgerStarted = false; }
   $('.ledger-fallback').style.opacity = ledger ? '0' : '1';
   $('.ledger-controls').hidden = !ledger;
-  if (reduced) { video.pause(); video.classList.remove('is-ready'); }
-  else if (videoReady && !isMobile.matches) video.classList.add('is-ready');
+  syncVideoMode();
   schedule();
 }
 motionButton.addEventListener('click', () => {
@@ -72,25 +75,36 @@ motionButton.addEventListener('click', () => {
   applyMotion();
 });
 prefersReduced.addEventListener('change', applyMotion);
-isMobile.addEventListener('change', () => { resetHero(); closeMenu(); schedule(); });
+isMobile.addEventListener('change', () => { resetHero(); closeMenu(); syncVideoMode(); schedule(); });
+
+function syncVideoMode() {
+  const active = videoReady && !reduced && !isMobile.matches && !navigator.connection?.saveData;
+  stage.classList.toggle('orbit-active', active);
+  video.classList.toggle('is-ready', active);
+  video.pause();
+  if (!reduced && !isMobile.matches) enableVideo();
+}
 
 function enableVideo() {
-  // Production media is opt-in in the manifest; absent media never makes a failing request.
-  fetch('/media.json').then(r => r.ok ? r.json() : {}).then(media => {
+  if (videoReady || videoLoading || video.getAttribute('src') || reduced || isMobile.matches || navigator.connection?.saveData) return;
+  videoLoading = true;
+  mediaManifest ??= fetch('/media.json').then(r => r.ok ? r.json() : {});
+  mediaManifest.then(media => {
     if (!media.heroVideo || reduced || isMobile.matches || navigator.connection?.saveData) return;
     video.src = media.heroVideo;
     video.preload = 'auto';
     if (media.heroPoster) video.poster = media.heroPoster;
     video.load();
-  }).catch(() => {});
+  }).catch(() => {}).finally(() => { videoLoading = false; });
 }
 video.addEventListener('loadeddata', () => {
   videoReady = Number.isFinite(video.duration) && video.duration > 0;
-  if (videoReady && !reduced && !isMobile.matches) video.classList.add('is-ready');
+  syncVideoMode();
   schedule();
 });
 video.addEventListener('error', () => {
   videoReady = false;
+  stage.classList.remove('orbit-active');
   video.classList.remove('is-ready');
   portrait.style.opacity = '';
 });
@@ -99,16 +113,19 @@ video.addEventListener('seeked', schedule);
 function renderHero() {
   if (reduced || isMobile.matches) return;
   const p = scrollProgress;
-  const introOpacity = clamp(1 - p / .105);
+  const introOpacity = videoReady ? clamp(1 - (p - .035) / .08) : clamp(1 - p / .105);
   intros.forEach(el => {
     el.style.opacity = introOpacity;
     el.style.filter = `blur(${(1 - introOpacity) * 7}px)`;
     el.inert = introOpacity < .05;
   });
-  const storyIndex = p < .13 || p > .98 ? -1 : Math.min(3, Math.floor((p - .13) / .215));
+  const windows = videoReady
+    ? [[.18, .36], [.38, .55], [.59, .77], [.79, .955]]
+    : [[.13, .345], [.345, .56], [.56, .775], [.775, .99]];
+  const storyIndex = windows.findIndex(([start, end]) => p >= start && p <= end);
   stories.forEach((el, index) => {
-    const start = .13 + index * .215;
-    const opacity = clamp((p - start) / .035) * clamp((start + .215 - p) / .035);
+    const [start, end] = windows[index];
+    const opacity = clamp((p - start) / .03) * clamp((end - p) / .03);
     el.style.opacity = opacity;
     el.style.visibility = opacity > .001 ? 'visible' : 'hidden';
     el.style.transform = `translateY(calc(-45% + ${(1 - opacity) * 18}px))`;
@@ -124,8 +141,10 @@ function renderHero() {
   const shift = side * easeOut * clamp(p / .15) * 21;
   portrait.style.transform = videoReady ? 'none' : `translateX(${shift}vw) scale(${1 - clamp(p / .12) * .07})`;
   portrait.style.opacity = videoReady ? String(clamp(1 - p / .04)) : '1';
+  orbitForeground.style.opacity = String(introOpacity);
   if (videoReady && !video.seeking) {
-    const time = clamp(p) * Math.max(0, video.duration - .04);
+    // Hold the matching first-frame foreground until the live title has faded.
+    const time = clamp((p - .12) / .88) * Math.max(0, video.duration - .045);
     if (Math.abs(video.currentTime - time) > .035) video.currentTime = time;
   }
   $('.hero-progress span').style.width = `${p * 100}%`;

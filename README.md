@@ -17,16 +17,19 @@ npm run preview
 ## Media and interaction
 
 - `public/portrait.webp`: optimized AI-assisted tablet portrait, created with the built-in image generator using the supplied cutout as the sole identity reference. Source images are retained in `assets/`.
-- `public/hero-poster.webp`: static studio composition; `scripts/poster.html` contains the reproducible layout.
+- `public/hero-poster.webp`: static studio composition for sharing and the portrait fallback; `scripts/poster.html` contains the reproducible layout.
+- `public/hero-orbit.mp4`: 20.04-second, 1280×720, silent Higgsfield Seedance 2.5 orbit. `public/orbit-poster.webp` is its exact first frame. The inline SVG silhouette in `index.html` uses that same frame to place the live title behind the subject.
 - `src/ledger.js`: genuine modeled glass ledger, with mouse drag and keyboard-accessible rotation buttons. The same object moves through About, Services, and Case Studies.
 - `public/ledger.glb`: optimized, reusable GLB (approximately 21 KB). `node scripts/create-ledger.mjs` recreates it and the five transparent PNGs, using Three.js and installed Edge.
 - Reduced motion, small screens, or unavailable WebGL keep the text and still renders usable. The OS motion preference takes precedence. The page also renders useful content with JavaScript disabled.
 
 ### Video status
 
-The requested Seedance 2.5 orbit video was **not produced**. Higgsfield connected successfully on December 3, 2026, but GPT Image 2.5 generation was rejected because it requires Basic or higher. The account reported a Free plan with 10 credits; the proposed 20-second, 1080p Seedance 2.5 orbit was quoted at 320 credits. No generation job started. Prepared prompts and parameters are saved in `assets/higgsfield-production.json`. The current hero uses an animated still, not a true 360-degree human orbit. All four passages and objects are implemented.
+The orbit was generated and integrated on December 4, 2026 using Higgsfield's free unlimited allowance at 720p. The opening still used GPT Image 2.5 at medium quality; the orbit used Seedance 2.5 with matching start/end references. Both cost 0 credits. Prompts, job IDs, and source details are saved in `assets/higgsfield-production.json`; original media is retained in `assets/orbit-original.mp4` and `assets/orbit-opening.png`.
 
-When the footage is available, place an optimized H.264 MP4 in `public/`, update `public/media.json` with its path, and replace the poster/foreground mask with the matching opening frame. `src/main.js` includes eased, bidirectional scroll seeking with no scroll interception. Short GOPs (roughly 0.25–0.5 seconds), a faststart MP4, and no audio are recommended. Verify face/body clearance and copy timing against the actual clip; the four passages currently occupy progress ranges 0.13–0.345, 0.345–0.56, 0.56–0.775, and 0.775–0.99. Real video reverse scrubbing cannot be verified without the final video.
+`public/media.json` activates the optimized video. It is encoded as H.264 (CRF 20, 12-frame GOP at 24 fps, scene-cut keyframes disabled, faststart, no audio), approximately 5 MB. The title fades over the held opening frame before playback starts at 12% scroll progress. Four passages occupy progress windows 0.18–0.36, 0.38–0.55, 0.59–0.77, and 0.79–0.955. The remaining scroll drives the video through to its frontal return. Seeking works in both directions without intercepting scrolling.
+
+Mobile (900px and below), reduced-motion, and data-saving visitors keep the static portrait and readable service panels without requesting the video. A video load error restores the portrait choreography. Resizing to desktop or enabling motion starts video loading when eligible. Browser checks covered forward/reverse seeks, all four passages, the motion toggle, desktop/mobile transitions, no video downloads for mobile/reduced-motion initial loads, and forced media failure. Layouts were inspected at 1440×900 and 1024×768. The footage is an AI reconstruction; side/back details are inferred from the supplied front portrait.
 
 ## Content provenance
 

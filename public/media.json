@@ -1,5 +1,5 @@
 {
-  "heroVideo": null,
-  "heroPoster": "/hero-poster.webp",
-  "productionNotes": "Orbit video pending Higgsfield account access. The website uses its fully functional portrait fallback."
+  "heroVideo": "/hero-orbit.mp4",
+  "heroPoster": "/orbit-poster.webp",
+  "productionNotes": "Seedance 2.5 orbit, 20.04 seconds, 720p. Silent H.264 with half-second keyframes for bidirectional scroll seeking. Static portrait on mobile, reduced motion, data saver, and media failure."
 }

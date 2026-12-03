@@ -1,32 +1,37 @@
 {
   "referenceAsset": "assets/portrait-original.png",
-  "status": "Blocked by Higgsfield plan and available credits; no jobs submitted.",
-  "checkedOn": "2026-12-03",
+  "status": "Opening image and orbit video completed using the free unlimited allowance; optimized and integrated into the website.",
+  "checkedOn": "2026-12-04",
   "account": {
-    "plan": "free",
+    "plan": "ultra",
     "availableCredits": 10
   },
   "image": {
     "model": "gpt_image_2_5",
     "aspect_ratio": "16:9",
     "resolution": "2k",
-    "quality": "high",
+    "quality": "medium",
     "count": 1,
     "background": "opaque",
     "prompt": "Create the cinematic opening still for an accounting portfolio. The supplied portrait is the SOLE identity reference. Preserve this exact man's facial features, Filipino skin tone, hairstyle, build, cream barong and dark trousers; no generic replacement face. Wide 16:9 dark graphite minimal photographic studio, soft white key light and restrained cyan rim light, faint volumetric haze. Man centered, standing, framed head to upper thighs with generous empty overhead and generous negative space on both sides. His head begins about 25 percent down the frame, body occupies central 28 percent of width. One hand holds a slim dark tablet at waist level. Natural closed-mouth expression. Subtle frosted glass panels, abstract ledger rows and thin cyan reconciliation paths appear far to either side, not across the body. Preserve natural skin and outfit colors. No readable data, text, logos, account details or watermarks. Premium photorealistic studio photograph. This exact composition will be the start and end frame of a full camera orbit.",
-    "quotedCredits": 2.25,
-    "blocker": "Requires basic plan or higher."
+    "quotedCredits": 0,
+    "jobId": "3566e854-212f-49ab-8c58-494407bd6dfa"
   },
   "video": {
     "model": "seedance_2_5",
     "mode": "omni_reference",
     "aspect_ratio": "16:9",
     "duration": 20,
-    "resolution": "1080p",
+    "resolution": "720p",
     "generate_audio": false,
     "bitrate_mode": "standard",
     "prompt": "Photorealistic cinematic portfolio background, one continuous 20-second 360-degree camera orbit in a dark graphite studio with restrained cyan rim lights and slight volumetric haze. The attached portrait is the sole identity reference. Preserve the exact man's face, skin tone, hair, stocky build, cream Filipino barong and dark trousers. He stands calmly holding a slim dark tablet at waist height, framed head to upper thighs with generous overhead space. Camera begins centered front view at 0 seconds, moves to his right profile by 4 seconds and holds 1.5 seconds, continues to a back view by 9 seconds, moves to left profile by 14 seconds and holds 1.5 seconds, then returns smoothly to the identical opening frontal composition by 20 seconds. During first side view compose him on the left third with empty right half; opposite side view place him on the right third with empty left half. Smooth cinematic motion and natural minimal gestures, reviewing tablet briefly. Surround him with subtle abstract glass ledger plates and thin reconciliation paths, always away from his face/body. Preserve natural skin, hair and shirt colors. No text, readable data, logos, account details, watermarks, audio, cuts, zoom jumps or identity changes.",
-    "quotedCredits": 320
+    "quotedCredits": 0,
+    "jobId": "15162b10-3118-4c91-8476-b922896b0b5d",
+    "use_unlim": true,
+    "localFile": "assets/orbit-original.mp4",
+    "resultUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_3Jrwq0qKmftlteV38zC2bbA6iYq/hf_20261203_165848_15162b10-3118-4c91-8476-b922896b0b5d.mp4",
+    "inspection": "1280x720, 24 fps, 20.04 seconds, silent H.264. Frames sampled every two seconds show front, both profiles, back, and return toward front. Precise side-hold timing and seamless-loop continuity have not been validated."
   },
-  "integration": "Generate the still from the identity reference, use its completed job as the orbit start/end frame, inspect likeness and side-view timing, generate a matching foreground mask, optimize video and update public/media.json. Recheck forward/reverse scrubbing before publication."
+  "integration": "public/hero-orbit.mp4 is silent H.264 with 12-frame GOP and faststart. public/orbit-poster.webp is the first decoded frame, reused by the inline SVG foreground silhouette. Desktop scroll holds the opening until 12 percent, then seeks forward/reverse through the footage. Mobile, reduced motion, data saver, and media failure retain the static portrait fallback. Browser QA passed before publication."
 }
