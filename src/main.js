@@ -29,6 +29,7 @@ const visual = $('.ledger-visual');
 const menu = $('#navigation');
 const menuButton = $('.menu-toggle');
 const motionButton = $('.motion-toggle');
+const header = $('.site-header');
 
 function closeMenu() {
   menuButton.setAttribute('aria-expanded', 'false');
@@ -217,7 +218,11 @@ function tick(time) {
   scrollProgress += (targetProgress - scrollProgress) * (1 - Math.exp(-dt / 85));
   if (Math.abs(scrollProgress - targetProgress) < .0001) scrollProgress = targetProgress;
   renderHero(); renderCore();
-  $('.site-header').classList.toggle('scrolled', scrollY > 35);
+  header.classList.toggle('scrolled', scrollY > 35);
+  const hideHeader = videoReady && !reduced && !isMobile.matches
+    && scrollProgress > .035 && rect.bottom > header.offsetHeight;
+  header.classList.toggle('is-orbit-hidden', hideHeader);
+  header.inert = hideHeader;
   if (!reduced && !isMobile.matches && Math.abs(scrollProgress - targetProgress) > .0001) schedule();
 }
 function schedule() { if (!frame) frame = requestAnimationFrame(tick); }
