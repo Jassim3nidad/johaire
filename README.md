@@ -24,7 +24,7 @@ npm run preview
 
 ### Video status
 
-The requested Seedance 2.5 orbit video was **not produced**. The Higgsfield connector returned `USER_NOT_LOGGED_IN`; no usable local CLI was found. The current hero deliberately uses an animated still, not an imitation of a true 360-degree human orbit. All four passages and objects are implemented.
+The requested Seedance 2.5 orbit video was **not produced**. Higgsfield connected successfully on December 3, 2026, but GPT Image 2.5 generation was rejected because it requires Basic or higher. The account reported a Free plan with 10 credits; the proposed 20-second, 1080p Seedance 2.5 orbit was quoted at 320 credits. No generation job started. Prepared prompts and parameters are saved in `assets/higgsfield-production.json`. The current hero uses an animated still, not a true 360-degree human orbit. All four passages and objects are implemented.
 
 When the footage is available, place an optimized H.264 MP4 in `public/`, update `public/media.json` with its path, and replace the poster/foreground mask with the matching opening frame. `src/main.js` includes eased, bidirectional scroll seeking with no scroll interception. Short GOPs (roughly 0.25–0.5 seconds), a faststart MP4, and no audio are recommended. Verify face/body clearance and copy timing against the actual clip; the four passages currently occupy progress ranges 0.13–0.345, 0.345–0.56, 0.56–0.775, and 0.775–0.99. Real video reverse scrubbing cannot be verified without the final video.
 
