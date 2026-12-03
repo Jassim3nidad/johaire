@@ -15,11 +15,13 @@ let currentStory = -2;
 let videoReady = false;
 let videoLoading = false;
 let mediaManifest;
+let videoObjectUrl;
 const hero = $('.hero');
 const stage = $('.hero-stage');
 const video = $('.hero-video');
 const portrait = $('.portrait-wrap');
 const orbitForeground = $('.orbit-foreground');
+const orbitPoster = $('.orbit-poster');
 const intros = $$('.hero-intro');
 const stories = $$('.hero-story');
 const core = $('.core-sections');
@@ -49,6 +51,7 @@ function resetHero() {
   portrait.style.transform = '';
   portrait.style.opacity = '';
   orbitForeground.style.opacity = '';
+  orbitPoster.style.opacity = '';
   stories.forEach(el => { el.style.opacity = ''; el.style.visibility = ''; el.style.transform = ''; el.removeAttribute('aria-hidden'); });
   currentStory = -2;
 }
@@ -88,10 +91,17 @@ function syncVideoMode() {
 function enableVideo() {
   if (videoReady || videoLoading || video.getAttribute('src') || reduced || isMobile.matches || navigator.connection?.saveData) return;
   videoLoading = true;
-  mediaManifest ??= fetch('/media.json').then(r => r.ok ? r.json() : {});
-  mediaManifest.then(media => {
+  mediaManifest ??= fetch('/media.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {});
+  mediaManifest.then(async media => {
     if (!media.heroVideo || reduced || isMobile.matches || navigator.connection?.saveData) return;
-    video.src = media.heroVideo;
+    // The private hosting proxy can expose a zero-length seekable range for HTTP
+    // media. Load the complete small file once, then seek within an in-memory Blob.
+    // This does not depend on the server honoring HTTP Range requests.
+    const response = await fetch(media.heroVideo);
+    if (!response.ok) throw new Error('Orbit video could not be loaded');
+    const data = await response.blob();
+    videoObjectUrl = URL.createObjectURL(new Blob([data], { type: 'video/mp4' }));
+    video.src = videoObjectUrl;
     video.preload = 'auto';
     if (media.heroPoster) video.poster = media.heroPoster;
     video.load();
@@ -107,6 +117,8 @@ video.addEventListener('error', () => {
   stage.classList.remove('orbit-active');
   video.classList.remove('is-ready');
   portrait.style.opacity = '';
+  if (videoObjectUrl) { URL.revokeObjectURL(videoObjectUrl); videoObjectUrl = undefined; }
+  schedule();
 });
 video.addEventListener('seeked', schedule);
 
@@ -116,7 +128,7 @@ function renderHero() {
   const introOpacity = videoReady ? clamp(1 - (p - .035) / .08) : clamp(1 - p / .105);
   intros.forEach(el => {
     el.style.opacity = introOpacity;
-    el.style.filter = `blur(${(1 - introOpacity) * 7}px)`;
+    el.style.filter = 'none';
     el.inert = introOpacity < .05;
   });
   const windows = videoReady
@@ -142,6 +154,7 @@ function renderHero() {
   portrait.style.transform = videoReady ? 'none' : `translateX(${shift}vw) scale(${1 - clamp(p / .12) * .07})`;
   portrait.style.opacity = videoReady ? String(clamp(1 - p / .04)) : '1';
   orbitForeground.style.opacity = String(introOpacity);
+  orbitPoster.style.opacity = String(clamp(1 - (p - .12) / .035));
   if (videoReady && !video.seeking) {
     // Hold the matching first-frame foreground until the live title has faded.
     const time = clamp((p - .12) / .88) * Math.max(0, video.duration - .045);

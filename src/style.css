@@ -1,7 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap');
 
 .orbit-foreground{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.orbit-poster{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
 @media(min-width:901px){
+  .orbit-active .orbit-poster{display:block}
   .orbit-active .orbit-foreground{display:block}
   .orbit-active .portrait-wrap{display:none}
   .orbit-active .hero-kicker{left:auto;right:var(--page);width:27%;top:16%;text-align:left;font-size:.75rem;letter-spacing:.15em}
