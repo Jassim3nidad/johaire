@@ -159,6 +159,7 @@ export function createLedgerRenderer(container, options = {}) {
   return {
     model, renderer, scene, camera,
     setProgress(value) { progress = Math.max(0, Math.min(1, Number(value) || 0)); updatePose(); },
+    setPulse(value) { cyan.intensity = 1 + Math.max(0, Math.min(1, value)) * 0.4; render(); },
     rotate(delta) { userRotation += delta; updatePose(); },
     render,
     capture() { renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); },

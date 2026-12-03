@@ -163,14 +163,17 @@ function renderCore() {
   }
   const services = $('#services').getBoundingClientRect();
   const cases = $('#case-studies').getBoundingClientRect();
-  const midpoint = innerHeight * .5;
-  const intoServices = clamp((midpoint - services.top) / (innerHeight * .7));
-  const intoCases = clamp((midpoint - cases.top) / (innerHeight * .7));
+  // Finish crossing the page before the next heading enters the reading area.
+  const intoServices = clamp((innerHeight - services.top) / (innerHeight * .7));
+  const intoCases = clamp((innerHeight - cases.top) / (innerHeight * .7));
   const leftness = reduced ? 0 : intoServices * (1 - intoCases);
   visual.style.transform = `translateX(${-leftness * 108}%)`;
   visual.style.opacity = clamp((rect.bottom - innerHeight * .25) / (innerHeight * .6));
   const progress = clamp((innerHeight * .25 - rect.top) / Math.max(1, rect.height - innerHeight));
-  if (visible) ledger?.setProgress(progress);
+  if (visible) {
+    ledger?.setProgress(progress);
+    ledger?.setPulse(Math.max(Math.sin(intoServices * Math.PI), Math.sin(intoCases * Math.PI)));
+  }
 }
 
 function tick(time) {
